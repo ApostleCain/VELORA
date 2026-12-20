@@ -4,7 +4,7 @@ VELORA is a digital publishing platform built with React, TypeScript, Express, P
 
 ## Features
 
-- Supabase email/password authentication with email-code confirmation, sessions, and password recovery.
+- Google OAuth sign-in and account creation through Supabase Auth.
 - Author profiles, drafts, book editing and deletion, publishing status, and admin moderation.
 - PDF and EPUB discovery and reading, genre/search filters, and featured books.
 - Private file storage with server-checked ownership and short-lived signed read/download URLs.
@@ -16,8 +16,8 @@ Create a Supabase project, then configure the following:
 1. In **Project Settings → API**, copy the project URL and publishable (or legacy anon) key.
 2. In **Project Settings → Database**, copy the transaction-pooler connection string and replace its password. Use that as `DATABASE_URL`.
 3. In **Project Settings → API**, copy the `service_role` secret key for the server-only `SUPABASE_SERVICE_ROLE_KEY`. Never use it in a `VITE_` variable, the browser, source control, or chat.
-4. In **Authentication → Providers → Email**, enable email confirmation. Set the confirmation email template to include `{{ .Token }}` so users can enter the six-digit code in VELORA.
-5. In **Authentication → URL Configuration**, set the local and deployed app URLs as the Site URL/allowed redirect URLs. The deployed redirect must be `https://YOUR-VERCEL-DOMAIN/signup` and password recovery must allow `https://YOUR-VERCEL-DOMAIN/reset-password`.
+4. In **Authentication → Providers → Google**, enable Google and add the OAuth client ID and secret from your Google Cloud OAuth client. Add the Supabase callback URL shown on that provider page to the authorized redirect URIs in Google Cloud.
+5. In **Authentication → URL Configuration**, add `http://localhost:5173/auth/callback` and `https://YOUR-VERCEL-DOMAIN/auth/callback` to the allowed redirect URLs.
 6. Supabase Storage must be enabled. On API startup, VELORA creates the private `velora-books` bucket and owner-scoped upload/delete policies, as well as its database tables and default genres.
 
 The database pooler connection string uses a password; keep it private. Do not send database credentials or the `service_role` key in chat.
@@ -44,7 +44,7 @@ npm ci
 npm run dev
 ```
 
-Open <http://localhost:5173>. Local development uses the Supabase project configured in `.env`; no local PostgreSQL or SMTP server is required. Add `http://localhost:5173/signup` and `http://localhost:5173/reset-password` to Supabase's allowed redirect URLs.
+Open <http://localhost:5173>. Local development uses the Supabase project configured in `.env`; no local PostgreSQL or SMTP server is required. Google sign-in requires the Google provider and local callback URL to be configured in Supabase.
 
 ## Deploy to Vercel
 

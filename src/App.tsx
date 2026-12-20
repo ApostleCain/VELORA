@@ -10,12 +10,12 @@ const BookPage = lazy(() => import("./pages/BookPage"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const DiscoverPage = lazy(() => import("./pages/DiscoverPage"));
 const HomePage = lazy(() => import("./pages/HomePage"));
-const PasswordPage = lazy(() => import("./pages/PasswordPage"));
 const UploadPage = lazy(() => import("./pages/UploadPage"));
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [authError, setAuthError] = useState("");
   const location = useLocation();
 
   useEffect(() => {
@@ -31,9 +31,17 @@ export default function App() {
         const { data: { session }, error } = await authClient.auth.getSession();
         if (error) throw error;
         const current = session ? (await api.get<UserResponse>("/api/auth/me")).user : null;
-        if (active) setUser(current);
+        if (active) {
+          setUser(current);
+          setAuthError("");
+        }
       } catch {
-        if (active) setUser(null);
+        if (active) {
+          setUser(null);
+          if (window.location.pathname === "/auth/callback") {
+            setAuthError("Google sign-in succeeded, but VELORA couldn't load your profile. Please try again.");
+          }
+        }
       } finally {
         if (active) setAuthLoading(false);
       }
@@ -44,10 +52,22 @@ export default function App() {
         setUser(null);
         setAuthLoading(false);
       } else if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
+        if (event === "SIGNED_IN") setAuthLoading(true);
         window.setTimeout(() => {
           void api.get<UserResponse>("/api/auth/me")
-            .then(({ user: current }) => { if (active) setUser(current); })
-            .catch(() => { if (active) setUser(null); });
+            .then(({ user: current }) => {
+              if (!active) return;
+              setUser(current);
+              setAuthError("");
+            })
+            .catch(() => {
+              if (!active) return;
+              setUser(null);
+              if (window.location.pathname === "/auth/callback") {
+                setAuthError("Google sign-in succeeded, but VELORA couldn't load your profile. Please try again.");
+              }
+            })
+            .finally(() => { if (active) setAuthLoading(false); });
         }, 0);
       }
     });
@@ -69,10 +89,9 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/discover" element={<DiscoverPage />} />
             <Route path="/books/:id" element={<BookPage />} />
-            <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <AuthPage mode="login" onAuth={setUser} />} />
-            <Route path="/signup" element={user ? <Navigate to="/dashboard" replace /> : <AuthPage mode="signup" onAuth={setUser} />} />
-            <Route path="/forgot-password" element={<PasswordPage mode="forgot" />} />
-            <Route path="/reset-password" element={<PasswordPage mode="reset" />} />
+            <Route path="/login" element={user ? <Navigate to={user.role === "admin" ? "/admin" : "/dashboard"} replace /> : <AuthPage mode="login" />} />
+            <Route path="/signup" element={user ? <Navigate to={user.role === "admin" ? "/admin" : "/dashboard"} replace /> : <AuthPage mode="signup" />} />
+            <Route path="/auth/callback" element={user ? <Navigate to={user.role === "admin" ? "/admin" : "/dashboard"} replace /> : <AuthPage mode="login" initialError={authError} />} />
             <Route path="/dashboard" element={user ? <DashboardPage user={user} onUserChange={setUser} /> : <Navigate to="/login" replace state={{ from: location.pathname }} />} />
             <Route path="/dashboard/books/new" element={user ? <UploadPage user={user} /> : <Navigate to="/login" replace />} />
             <Route path="/dashboard/books/:id/edit" element={user ? <UploadPage user={user} /> : <Navigate to="/login" replace />} />

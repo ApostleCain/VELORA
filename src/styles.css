@@ -258,17 +258,10 @@ img { display: block; max-width: 100%; }
 .form-success { color: #c4cfaa; border-color: #8b9b673d; background: #58683820; }
 .auth-switch { margin: 21px 0 0; color: #8c867b; font-size: 10px; text-align: center; }
 .auth-switch a { margin-left: 4px; color: var(--gold-bright); }
-.auth-switch button.forgot-link { padding: 0; border: 0; background: transparent; font-family: inherit; cursor: pointer; }
-.auth-switch button.forgot-link + button.forgot-link { margin-left: 14px; }
-.auth-switch button.forgot-link:disabled { opacity: .55; cursor: wait; }
 .auth-terms { max-width: 365px; margin: 28px auto 0; color: #716d64; font-size: 8px; line-height: 1.7; text-align: center; }
-.password-page { min-height: 610px; display: grid; place-items: center; padding: 60px 24px; background: radial-gradient(ellipse at 50% 40%, #252219 0, #151512 48%, #11110f 100%); }
-.password-panel { width: min(100%, 430px); padding: 37px; border: 1px solid var(--ink-line); background: #191915; box-shadow: 0 24px 70px #0004; }
-.password-panel .back-link { margin-bottom: 30px; }
-.password-mark { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 20px; color: var(--gold); border: 1px solid #c8a96f4a; border-radius: 50%; }
-.password-panel h1 { margin: 13px 0; font: 400 47px/1.12 var(--serif); letter-spacing: -.04em; }
-.password-panel > p { color: #9c968a; font-size: 11px; line-height: 1.8; }
-.dev-reset-link { display: inline-flex; align-items: center; justify-self: start; gap: 7px; color: var(--gold-bright); font-size: 9px; }
+.button--google { display: flex; align-items: center; justify-content: center; gap: 12px; border: 1px solid #ffffff27; color: var(--paper); background: #ffffff08; }
+.button--google:hover:not(:disabled) { border-color: #c8a96f88; background: #ffffff12; }
+.google-mark { font: 700 17px/1 Arial, sans-serif; color: #4285f4; }
 .not-found { min-height: 480px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 16px; max-width: 850px; margin: 0 auto; padding: 70px 28px; }
 .not-found > span { color: var(--gold); font-size: 9px; letter-spacing: .14em; }
 .not-found h1 { margin: 0; font: 400 clamp(38px, 6vw, 62px)/1.15 var(--serif); }
@@ -603,9 +596,6 @@ img { display: block; max-width: 100%; }
   .auth-art__vertical { right: 16px; top: 31%; font-size: 6px; }
   .auth-form-panel { width: min(100% - 50px, 460px); margin: 29px auto 60px; }
   .auth-heading h1 { font-size: 46px; }
-  .password-page { min-height: 560px; padding: 40px 20px; }
-  .password-panel { padding: 25px 20px; }
-
   .dashboard-page, .admin-page { width: calc(100% - 40px); padding-top: 43px; padding-bottom: 75px; }
   .dashboard-top { align-items: flex-start; flex-direction: column; gap: 19px; padding-bottom: 27px; }
   .dashboard-top h1, .admin-top h1 { font-size: 47px; }

@@ -28,18 +28,18 @@ export async function requireSupabaseAuth(req: AuthRequest, res: Response, next:
       return;
     }
     const { data, error } = await authClient.auth.getUser(token);
-    if (error || !data.user?.email) {
+    const supabaseUser = data.user;
+    const email = supabaseUser?.email?.toLowerCase();
+    if (error || !supabaseUser || !email) {
       res.status(401).json({ error: "Your session is invalid or has expired. Please sign in again." });
       return;
     }
 
-    const supabaseUser = data.user;
-    const email = supabaseUser.email!.toLowerCase();
     const admins = (process.env.ADMIN_EMAILS ?? "").split(",").map((item) => item.trim().toLowerCase());
     const role = admins.includes(email) ? "admin" : "author";
-    const name = typeof supabaseUser.user_metadata.name === "string" && supabaseUser.user_metadata.name.trim()
-      ? supabaseUser.user_metadata.name.trim().slice(0, 80)
-      : email.split("@")[0];
+    const metadataName = [supabaseUser.user_metadata.full_name, supabaseUser.user_metadata.name]
+      .find((value): value is string => typeof value === "string" && value.trim().length > 0);
+    const name = (metadataName?.trim() || email.split("@")[0]).slice(0, 80);
     const result = await pool.query<User>(
       `INSERT INTO users (id, name, email, role) VALUES ($1, $2, $3, $4)
        ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email
