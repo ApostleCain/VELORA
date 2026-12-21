@@ -27,6 +27,16 @@ export const pool = new Pool({
 });
 
 export async function initializeDatabase() {
+  console.log("VELORA: Testing database connection...");
+
+  try {
+    const result = await pool.query("SELECT NOW() AS database_time");
+    console.log("VELORA: Database connection successful:", result.rows[0]);
+  } catch (error) {
+    console.error("VELORA: Database connection test failed:", error);
+    throw error;
+  }
+
   const schema = await readFile(
     fileURLToPath(new URL("./schema.sql", import.meta.url)),
     "utf8"
