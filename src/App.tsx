@@ -35,11 +35,12 @@ export default function App() {
           setUser(current);
           setAuthError("");
         }
-      } catch {
+      } catch (reason) {
         if (active) {
           setUser(null);
           if (window.location.pathname === "/auth/callback") {
-            setAuthError("Google sign-in succeeded, but VELORA couldn't load your profile. Please try again.");
+            const detail = reason instanceof Error ? `: ${reason.message}` : "";
+            setAuthError(`Google sign-in succeeded, but VELORA couldn't load your profile${detail}`);
           }
         }
       } finally {
@@ -60,11 +61,12 @@ export default function App() {
               setUser(current);
               setAuthError("");
             })
-            .catch(() => {
+            .catch((reason: unknown) => {
               if (!active) return;
               setUser(null);
               if (window.location.pathname === "/auth/callback") {
-                setAuthError("Google sign-in succeeded, but VELORA couldn't load your profile. Please try again.");
+                const detail = reason instanceof Error ? `: ${reason.message}` : "";
+                setAuthError(`Google sign-in succeeded, but VELORA couldn't load your profile${detail}`);
               }
             })
             .finally(() => { if (active) setAuthLoading(false); });

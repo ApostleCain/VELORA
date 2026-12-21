@@ -1,15 +1,22 @@
 import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { requireSupabase } from "../supabase";
 
 export default function AuthPage({ mode, initialError = "" }: { mode: "login" | "signup"; initialError?: string }) {
   const [searchParams] = useSearchParams();
-  const [error, setError] = useState(() => initialError || (searchParams.has("error")
-    ? "Google sign-in was cancelled or couldn't be completed. Please try again."
-    : ""));
+  const callbackParams = new URLSearchParams(window.location.hash.slice(1));
+  const callbackError = searchParams.get("error_description")
+    ?? callbackParams.get("error_description")
+    ?? searchParams.get("error")
+    ?? callbackParams.get("error");
+  const [error, setError] = useState(() => initialError || callbackError || "");
   const [busy, setBusy] = useState(false);
   const signup = mode === "signup";
+
+  useEffect(() => {
+    if (initialError) setError(initialError);
+  }, [initialError]);
 
   async function continueWithGoogle() {
     setError("");

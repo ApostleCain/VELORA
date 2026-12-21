@@ -4,11 +4,15 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
-    "api/[...path].ts": {
+    "api/index.ts": {
       "maxDuration": 60
     }
   },
   "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "/api?__velora_path=:path*"
+    },
     {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
