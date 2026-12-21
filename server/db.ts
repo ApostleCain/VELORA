@@ -12,6 +12,7 @@ if (!dbUrl) {
 }
 
 const parsedDbUrl = new URL(dbUrl);
+console.info("VELORA deployment environment:", process.env.VERCEL_ENV);
 
 console.info("VELORA database configuration:", {
   username: parsedDbUrl.username,
