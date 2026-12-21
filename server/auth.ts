@@ -43,7 +43,7 @@ export async function requireSupabaseAuth(req: AuthRequest, res: Response, next:
     const result = await pool.query<User>(
       `INSERT INTO users (id, name, email, role) VALUES ($1, $2, $3, $4)
        ON CONFLICT (id) DO UPDATE SET email = EXCLUDED.email
-       RETURNING id, name, email, bio, role, created_at`,
+       RETURNING id, name, username, email, bio, role, created_at`,
       [supabaseUser.id, name, email, role],
     );
     req.user = result.rows[0];
@@ -80,7 +80,7 @@ export async function requireAuth(req: AuthRequest, res: Response, next: NextFun
       return;
     }
     const result = await pool.query<User>(
-      `SELECT u.id, u.name, u.email, u.bio, u.role, u.created_at
+      `SELECT u.id, u.name, u.username, u.email, u.bio, u.role, u.created_at
        FROM sessions s JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = $1 AND s.expires_at > NOW()`,
       [hashToken(token)],
@@ -108,5 +108,5 @@ export function requireAdmin(req: AuthRequest, res: Response, next: NextFunction
 }
 
 export function publicUser(user: User) {
-  return { id: user.id, name: user.name, email: user.email, bio: user.bio, role: user.role, createdAt: user.created_at };
+  return { id: user.id, name: user.name, username: user.username, email: user.email, bio: user.bio, role: user.role, createdAt: user.created_at };
 }

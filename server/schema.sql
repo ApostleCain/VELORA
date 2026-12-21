@@ -1,6 +1,7 @@
 CREATE TABLE IF NOT EXISTS users (
   id UUID PRIMARY KEY,
   name TEXT NOT NULL,
+  username TEXT,
   email TEXT NOT NULL UNIQUE,
   password_hash TEXT,
   bio TEXT NOT NULL DEFAULT '',
@@ -8,6 +9,8 @@ CREATE TABLE IF NOT EXISTS users (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 ALTER TABLE users ALTER COLUMN password_hash DROP NOT NULL;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS username TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS users_username_unique_idx ON users (LOWER(username)) WHERE username IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS genres (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

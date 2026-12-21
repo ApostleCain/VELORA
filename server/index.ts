@@ -57,7 +57,11 @@ const bookFieldsSchema = z.object({
   status: z.enum(["draft", "published"]).default("draft"),
   allowDownload: z.string().optional().default("true"),
 });
-const profileSchema = z.object({ name: z.string().trim().min(2).max(80), bio: z.string().trim().max(1200) });
+const profileSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  username: z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,24}$/, "Username must be 3–24 characters using letters, numbers, and underscores."),
+  bio: z.string().trim().max(1200),
+});
 
 function parseTags(raw: string): string[] {
   let parsed: unknown;
@@ -392,11 +396,15 @@ app.patch("/api/auth/profile", requireSupabaseAuth, async (req: AuthRequest, res
     const parsed = profileSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Please check your profile." });
     const result = await pool.query<User>(
-      "UPDATE users SET name = $1, bio = $2 WHERE id = $3 RETURNING id, name, email, bio, role, created_at",
-      [parsed.data.name, parsed.data.bio, req.user!.id],
+      "UPDATE users SET name = $1, username = $2, bio = $3 WHERE id = $4 RETURNING id, name, username, email, bio, role, created_at",
+      [parsed.data.name, parsed.data.username, parsed.data.bio, req.user!.id],
     );
     res.json({ user: publicUser(result.rows[0]) });
   } catch (error) {
+    if ((error as { code?: string }).code === "23505") {
+      res.status(409).json({ error: "That username is already taken. Please choose another one." });
+      return;
+    }
     next(error);
   }
 });

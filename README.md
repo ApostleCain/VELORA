@@ -4,7 +4,7 @@ VELORA is a digital publishing platform built with React, TypeScript, Express, P
 
 ## Features
 
-- Google OAuth sign-in and account creation through Supabase Auth.
+- Google OAuth sign-in and account creation through Supabase Auth, followed by unique username setup.
 - Author profiles, drafts, book editing and deletion, publishing status, and admin moderation.
 - PDF and EPUB discovery and reading, genre/search filters, and featured books.
 - Private file storage with server-checked ownership and short-lived signed read/download URLs.
@@ -45,6 +45,8 @@ npm run dev
 ```
 
 Open <http://localhost:5173>. Local development uses the Supabase project configured in `.env`; no local PostgreSQL or SMTP server is required. Google sign-in requires the Google provider and local callback URL to be configured in Supabase.
+
+After Google sign-in, new authors choose a unique username (3–24 letters, numbers, or underscores) before continuing. Usernames can be changed later from the author profile settings.
 
 ## Deploy to Vercel
 

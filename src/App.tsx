@@ -7,6 +7,7 @@ import type { User } from "./types";
 const AdminPage = lazy(() => import("./pages/AdminPage"));
 const AuthPage = lazy(() => import("./pages/AuthPage"));
 const BookPage = lazy(() => import("./pages/BookPage"));
+const CompleteProfilePage = lazy(() => import("./pages/CompleteProfilePage"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const DiscoverPage = lazy(() => import("./pages/DiscoverPage"));
 const HomePage = lazy(() => import("./pages/HomePage"));
@@ -81,6 +82,9 @@ export default function App() {
   }, [location.pathname]);
 
   if (authLoading) return <div className="app-loader"><span className="loader-mark">V</span><span>Opening the reading room…</span></div>;
+  if (user && !user.username && location.pathname !== "/complete-profile") {
+    return <Navigate to="/complete-profile" replace />;
+  }
 
   return (
     <>
@@ -94,6 +98,7 @@ export default function App() {
             <Route path="/login" element={user ? <Navigate to={user.role === "admin" ? "/admin" : "/dashboard"} replace /> : <AuthPage mode="login" />} />
             <Route path="/signup" element={user ? <Navigate to={user.role === "admin" ? "/admin" : "/dashboard"} replace /> : <AuthPage mode="signup" />} />
             <Route path="/auth/callback" element={user ? <Navigate to={user.role === "admin" ? "/admin" : "/dashboard"} replace /> : <AuthPage mode="login" initialError={authError} />} />
+            <Route path="/complete-profile" element={user && !user.username ? <CompleteProfilePage user={user} onUserChange={setUser} /> : <Navigate to={user?.role === "admin" ? "/admin" : user ? "/dashboard" : "/login"} replace />} />
             <Route path="/dashboard" element={user ? <DashboardPage user={user} onUserChange={setUser} /> : <Navigate to="/login" replace state={{ from: location.pathname }} />} />
             <Route path="/dashboard/books/new" element={user ? <UploadPage user={user} /> : <Navigate to="/login" replace />} />
             <Route path="/dashboard/books/:id/edit" element={user ? <UploadPage user={user} /> : <Navigate to="/login" replace />} />
